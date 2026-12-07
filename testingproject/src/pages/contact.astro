@@ -1,0 +1,142 @@
+
+---
+import MainLayout from "../layouts/MainLayout.astro";
+
+---
+
+<MainLayout title="Contact Us | YuvMedia">
+
+
+
+  <main class="contact">
+    <h1>Contact Our Team</h1>
+    <p>Tell us about your project.</p>
+
+    <form id="contact-form">
+      <input
+        type="text"
+        name="name"
+        placeholder="Your Name"
+        required
+      />
+
+      <input
+        type="email"
+        name="email"
+        placeholder="Your Email"
+        required
+      />
+
+      <textarea
+        name="message"
+        placeholder="Your Message"
+        required
+      ></textarea>
+
+      <button type="submit">Send Message</button>
+
+      <p id="form-result"></p>
+    </form>
+  </main>
+
+</MainLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>(
+    "#contact-form"
+  );
+
+  const result = document.querySelector<HTMLParagraphElement>(
+    "#form-result"
+  );
+
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!form || !result) return;
+
+    const formData = new FormData(form);
+
+    const data = {
+      name: formData.get("name"),
+      email: formData.get("email"),
+      message: formData.get("message")
+    };
+
+    try {
+      result.textContent = "Sending...";
+
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(data)
+      });
+
+      const responseData = await response.json();
+
+      if (!response.ok) {
+        throw new Error(responseData.message);
+      }
+
+      result.textContent = responseData.message;
+      form.reset();
+
+    } catch (error) {
+      result.textContent =
+        error instanceof Error
+          ? error.message
+          : "Something went wrong.";
+    }
+  });
+</script>
+
+<style>
+  .contact {
+    max-width: 650px;
+    margin: 80px auto;
+    padding: 20px;
+  }
+
+  h1 {
+    font-size: 40px;
+    margin-bottom: 15px;
+  }
+
+  .contact > p {
+    color: #64748b;
+    margin-bottom: 30px;
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  input, textarea {
+    padding: 15px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    font: inherit;
+  }
+
+  textarea {
+    min-height: 150px;
+    resize: vertical;
+  }
+
+  button {
+    padding: 15px;
+    border: none;
+    border-radius: 7px;
+    background: #635bff;
+    color: white;
+    font-size: 16px;
+  }
+
+  #form-result {
+    margin-top: 10px;
+  }
+</style>
